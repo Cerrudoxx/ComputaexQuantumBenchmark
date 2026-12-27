@@ -7,11 +7,11 @@ from rich.console import Console
 
 
 class Runner:
-    """A class to run the Quantum Fourier Transform (QFT) and measure its performance using PRISM-Q.
+    """Run the Quantum Fourier Transform and measure performance with PRISM-Q.
 
-    The statevector backend is pinned so that PRISM-Q is measured as a statevector
-    simulator, like the other frameworks in this suite, rather than letting it pick
-    a backend from the circuit structure.
+    The statevector backend is pinned so that PRISM-Q is measured as a
+    statevector simulator, like the other frameworks in this suite, rather
+    than letting it pick a backend from the circuit structure.
 
     Attributes:
         n (int): The number of qubits.
@@ -20,12 +20,22 @@ class Runner:
         ram_monitor (RAMMonitor): The RAM monitor to use.
         cpu_monitor (CPUMonitor): The CPU monitor to use.
         console (Console): The rich console object to use for output.
+        pool (prism_q.ThreadPool): Thread pool sized to `cores`.
         circuit (prism_q.Circuit): The PRISM-Q circuit for the QFT.
         ram_csv_file (str): The name of the CSV file to save RAM usage to.
     """
 
-    def __init__(self, n: int, num_iterations: int, cores: int, ram_monitor, cpu_monitor, console: Console, ram_csv_file: str):
-        """Initializes the Runner.
+    def __init__(
+        self,
+        n: int,
+        num_iterations: int,
+        cores: int,
+        ram_monitor,
+        cpu_monitor,
+        console: Console,
+        ram_csv_file: str,
+    ):
+        """Initialize the Runner.
 
         Args:
             n (int): The number of qubits.
@@ -47,11 +57,11 @@ class Runner:
         self.ram_csv_file = ram_csv_file
 
     def _build_circuit(self) -> prism_q.Circuit:
-        """Builds the PRISM-Q circuit for the QFT.
+        """Build the PRISM-Q circuit for the QFT.
 
-        Same gate sequence as the Qulacs implementation: a Hadamard and controlled
-        phases on each qubit from the highest index down, then swaps that reverse
-        the qubit order.
+        Same gate sequence as the Qulacs implementation: a Hadamard and
+        controlled phases on each qubit from the highest index down, then swaps
+        that reverse the qubit order.
 
         Returns:
             prism_q.Circuit: The PRISM-Q circuit for the QFT.
@@ -78,7 +88,7 @@ class Runner:
         )
 
     def _run_simulation(self, num_executions: int) -> list[float]:
-        """Runs the simulation a given number of times and returns the execution times.
+        """Run the simulation repeatedly and return execution times.
 
         Args:
             num_executions (int): The number of times to run the simulation.
@@ -95,6 +105,7 @@ class Runner:
         return times
 
     def run(self) -> dict:
-        """Runs the algorithm using the shared benchmark harness with Rich progress."""
+        """Run the algorithm via the shared benchmark harness."""
         from Code.utils.benchmark_base import run_benchmark
+
         return run_benchmark(self, self.console)

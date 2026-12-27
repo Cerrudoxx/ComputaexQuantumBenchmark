@@ -8,14 +8,15 @@ from rich.console import Console
 
 
 class Runner:
-    """A class to run the Quantum Volume algorithm and measure its performance using PRISM-Q.
+    """Run the Quantum Volume algorithm and measure performance with PRISM-Q.
 
-    Circuits come from Qiskit's QuantumVolume generator, exported to OpenQASM 2 and
-    parsed by PRISM-Q, so every framework simulates the same random square circuit
-    family. A fresh circuit is generated per execution, outside the timed region.
+    Circuits come from Qiskit's QuantumVolume generator, exported to OpenQASM 2
+    and parsed by PRISM-Q, so every framework simulates the same random square
+    circuit family. A fresh circuit is generated per execution, outside the
+    timed region.
 
-    The statevector backend is pinned so that PRISM-Q is measured as a statevector
-    simulator, like the other frameworks in this suite.
+    The statevector backend is pinned so that PRISM-Q is measured as a
+    statevector simulator, like the other frameworks in this suite.
 
     Attributes:
         n (int): The number of qubits.
@@ -24,12 +25,22 @@ class Runner:
         ram_monitor (RAMMonitor): The RAM monitor to use.
         cpu_monitor (CPUMonitor): The CPU monitor to use.
         console (Console): The rich console object to use for output.
-        circuit (prism_q.Circuit): The PRISM-Q circuit for the Quantum Volume algorithm.
+        pool (prism_q.ThreadPool): Thread pool sized to `cores`.
+        circuit (prism_q.Circuit | None): The current Quantum Volume circuit.
         ram_csv_file (str): The name of the CSV file to save RAM usage to.
     """
 
-    def __init__(self, n: int, num_iterations: int, cores: int, ram_monitor, cpu_monitor, console: Console, ram_csv_file: str):
-        """Initializes the Runner.
+    def __init__(
+        self,
+        n: int,
+        num_iterations: int,
+        cores: int,
+        ram_monitor,
+        cpu_monitor,
+        console: Console,
+        ram_csv_file: str,
+    ):
+        """Initialize the Runner.
 
         Args:
             n (int): The number of qubits.
@@ -51,10 +62,10 @@ class Runner:
         self.ram_csv_file = ram_csv_file
 
     def _build_circuit(self) -> prism_q.Circuit:
-        """Builds a Quantum Volume circuit with Qiskit and converts it to PRISM-Q.
+        """Build a Quantum Volume circuit with Qiskit and parse it in PRISM-Q.
 
         Returns:
-            prism_q.Circuit: The PRISM-Q circuit for the Quantum Volume algorithm.
+            prism_q.Circuit: The PRISM-Q circuit for Quantum Volume.
         """
         qc = QV(num_qubits=self.n, depth=self.n).decompose(reps=5)
         qc.measure_all()
@@ -68,7 +79,7 @@ class Runner:
         )
 
     def _run_simulation(self, num_executions: int) -> list[float]:
-        """Runs the simulation a given number of times and returns the execution times.
+        """Run the simulation repeatedly and return execution times.
 
         Args:
             num_executions (int): The number of times to run the simulation.
@@ -86,6 +97,7 @@ class Runner:
         return times
 
     def run(self) -> dict:
-        """Runs the algorithm using the shared benchmark harness with Rich progress."""
+        """Run the algorithm via the shared benchmark harness."""
         from Code.utils.benchmark_base import run_benchmark
+
         return run_benchmark(self, self.console)

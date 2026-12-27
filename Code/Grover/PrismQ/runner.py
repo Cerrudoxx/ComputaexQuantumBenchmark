@@ -10,11 +10,11 @@ Z_MATRIX = np.array([[1, 0], [0, -1]], dtype=complex)
 
 
 class Runner:
-    """A class to run Grover's algorithm and measure its performance using PRISM-Q.
+    """Run Grover's algorithm and measure its performance using PRISM-Q.
 
-    The statevector backend is pinned so that PRISM-Q is measured as a statevector
-    simulator, like the other frameworks in this suite, rather than letting it pick
-    a backend from the circuit structure.
+    The statevector backend is pinned so that PRISM-Q is measured as a
+    statevector simulator, like the other frameworks in this suite, rather
+    than letting it pick a backend from the circuit structure.
 
     Attributes:
         n (int): The number of qubits.
@@ -23,12 +23,22 @@ class Runner:
         ram_monitor (RAMMonitor): The RAM monitor to use.
         cpu_monitor (CPUMonitor): The CPU monitor to use.
         console (Console): The rich console object to use for output.
+        pool (prism_q.ThreadPool): Thread pool sized to `cores`.
         circuit (prism_q.Circuit): The PRISM-Q circuit for Grover's algorithm.
         ram_csv_file (str): The name of the CSV file to save RAM usage to.
     """
 
-    def __init__(self, n: int, num_iterations: int, cores: int, ram_monitor, cpu_monitor, console: Console, ram_csv_file: str):
-        """Initializes the Runner.
+    def __init__(
+        self,
+        n: int,
+        num_iterations: int,
+        cores: int,
+        ram_monitor,
+        cpu_monitor,
+        console: Console,
+        ram_csv_file: str,
+    ):
+        """Initialize the Runner.
 
         Args:
             n (int): The number of qubits.
@@ -50,17 +60,20 @@ class Runner:
         self.ram_csv_file = ram_csv_file
 
     def _build_circuit(self) -> prism_q.Circuit:
-        """Builds the PRISM-Q circuit for Grover's algorithm.
+        """Build the PRISM-Q circuit for Grover's algorithm.
 
         The oracle marks the state with every qubit set: a Z on the last qubit,
-        controlled by all the others, as in the Qulacs and Qsimov implementations.
+        controlled by all the others, as in the Qulacs and Qsimov
+        implementations.
 
         Returns:
             prism_q.Circuit: The PRISM-Q circuit for Grover's algorithm.
         """
         n = self.n
         qc = CircuitBuilder(n, n)
-        optimal_num_iterations = math.floor(math.pi / (4 * math.asin(math.sqrt(1 / 2**n))))
+        optimal_num_iterations = math.floor(
+            math.pi / (4 * math.asin(math.sqrt(1 / 2**n)))
+        )
         controls = list(range(n - 1))
 
         for i in range(n):
@@ -87,7 +100,7 @@ class Runner:
         )
 
     def _run_simulation(self, num_executions: int) -> list[float]:
-        """Runs the simulation a given number of times and returns the execution times.
+        """Run the simulation repeatedly and return execution times.
 
         Args:
             num_executions (int): The number of times to run the simulation.
@@ -104,6 +117,7 @@ class Runner:
         return times
 
     def run(self) -> dict:
-        """Runs the algorithm using the shared benchmark harness with Rich progress."""
+        """Run the algorithm via the shared benchmark harness."""
         from Code.utils.benchmark_base import run_benchmark
+
         return run_benchmark(self, self.console)
